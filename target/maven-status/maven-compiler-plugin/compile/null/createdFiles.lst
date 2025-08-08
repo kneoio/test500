@@ -1,0 +1,3 @@
+com\example\resource\CandidateResource.class
+com\example\entity\Candidate.class
+META-INF\panache-archive.marker

@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidate Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .auth-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .auth-form {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .main-content {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+        }
+        
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #4facfe;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .skills-input {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .skills-input input {
+            flex: 1;
+        }
+        
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .skill-tag {
+            background: #4facfe;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .skill-tag .remove {
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+        
+        .candidates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .candidate-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #dee2e6;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .candidate-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .candidate-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+        
+        .candidate-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .candidate-actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .candidate-info {
+            margin-bottom: 10px;
+        }
+        
+        .candidate-info strong {
+            color: #555;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .search-section {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .search-section input, .search-section select {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .auth-form {
+                flex-direction: column;
+            }
+            
+            .search-section {
+                flex-direction: column;
+            }
+            
+            .candidates-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Candidate Management System</h1>
+            <p>Manage software developer candidates and their skills</p>
+        </div>
+        
+        <div class="auth-section">
+            <div class="auth-form">
+                <input type="text" id="username" placeholder="Username (admin/user)" value="admin">
+                <input type="password" id="password" placeholder="Password (admin/user)" value="admin">
+                <button class="btn btn-primary" onclick="authenticate()">Login</button>
+                <span id="auth-status">Not authenticated</span>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div id="alert-container"></div>
+            
+            <!-- Add/Edit Candidate Form -->
+            <div class="section">
+                <h2>Add New Candidate</h2>
+                <form id="candidateForm">
+                    <input type="hidden" id="candidateId">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstName">First Name *</label>
+                            <input type="text" id="firstName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName">Last Name *</label>
+                            <input type="text" id="lastName" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">Email *</label>
+                            <input type="email" id="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone</label>
+                            <input type="tel" id="phone">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="yearsOfExperience">Years of Experience</label>
+                        <input type="number" id="yearsOfExperience" min="0" max="50">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="bio">Bio</label>
+                        <textarea id="bio" placeholder="Tell us about the candidate's background and expertise..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="skillInput">Skills</label>
+                        <div class="skills-input">
+                            <input type="text" id="skillInput" placeholder="Enter a skill and press Enter">
+                            <button type="button" class="btn btn-secondary btn-small" onclick="addSkill()">Add</button>
+                        </div>
+                        <div id="skillsList" class="skills-list"></div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Save Candidate</button>
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()">Reset</button>
+                </form>
+            </div>
+            
+            <!-- Search Section -->
+            <div class="section">
+                <h2>Search Candidates</h2>
+                <div class="search-section">
+                    <input type="text" id="searchSkill" placeholder="Search by skill">
+                    <button class="btn btn-primary" onclick="searchBySkill()">Search by Skill</button>
+                    <input type="number" id="searchExperience" placeholder="Min years of experience">
+                    <button class="btn btn-primary" onclick="searchByExperience()">Search by Experience</button>
+                    <button class="btn btn-secondary" onclick="loadCandidates()">Show All</button>
+                </div>
+            </div>
+            
+            <!-- Candidates List -->
+            <div class="section">
+                <h2>Candidates</h2>
+                <div id="candidatesList" class="candidates-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSkills = [];
+        let authToken = null;
+        let currentUser = null;
+        
+        // Authentication
+        function authenticate() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            authToken = btoa(username + ':' + password);
+            currentUser = username;
+            
+            document.getElementById('auth-status').textContent = `Logged in as: ${username}`;
+            document.getElementById('auth-status').style.color = '#28a745';
+            
+            loadCandidates();
+        }
+        
+        // API Helper
+        function makeRequest(url, options = {}) {
+            if (!authToken) {
+                showAlert('Please login first', 'error');
+                return Promise.reject('Not authenticated');
+            }
+            
+            const defaultOptions = {
+                headers: {
+                    'Authorization': 'Basic ' + authToken,
+                    'Content-Type': 'application/json'
+                }
+            };
+            
+            return fetch(url, { ...defaultOptions, ...options });
+        }
+        
+        // Skills Management
+        function addSkill() {
+            const skillInput = document.getElementById('skillInput');
+            const skill = skillInput.value.trim();
+            
+            if (skill && !currentSkills.includes(skill)) {
+                currentSkills.push(skill);
+                updateSkillsDisplay();
+                skillInput.value = '';
+            }
+        }
+        
+        function removeSkill(skill) {
+            currentSkills = currentSkills.filter(s => s !== skill);
+            updateSkillsDisplay();
+        }
+        
+        function updateSkillsDisplay() {
+            const skillsList = document.getElementById('skillsList');
+            skillsList.innerHTML = currentSkills.map(skill => 
+                `<span class="skill-tag">
+                    ${skill}
+                    <span class="remove" onclick="removeSkill('${skill}')">&times;</span>
+                </span>`
+            ).join('');
+        }
+        
+        // Form Management
+        document.getElementById('candidateForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            saveCandidate();
+        });
+        
+        document.getElementById('skillInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addSkill();
+            }
+        });
+        
+        function saveCandidate() {
+            const candidateId = document.getElementById('candidateId').value;
+            const candidateData = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                bio: document.getElementById('bio').value,
+                yearsOfExperience: parseInt(document.getElementById('yearsOfExperience').value) || 0,
+                skills: currentSkills
+            };
+            
+            const url = candidateId ? `/api/candidates/${candidateId}` : '/api/candidates';
+            const method = candidateId ? 'PUT' : 'POST';
+            
+            makeRequest(url, {
+                method: method,
+                body: JSON.stringify(candidateData)
+            })
+            .then(response => {
+                if (response.ok) {
+                    showAlert(`Candidate ${candidateId ? 'updated' : 'created'} successfully!`, 'success');
+                    resetForm();
+                    loadCandidates();
+                } else {
+                    throw new Error('Failed to save candidate');
+                }
+            })
+            .catch(error => {
+                showAlert('Error saving candidate: ' + error.message, 'error');
+            });
+        }
+        
+        function resetForm() {
+            document.getElementById('candidateForm').reset();
+            document.getElementById('candidateId').value = '';
+            currentSkills = [];
+            updateSkillsDisplay();
+        }
+        
+        function editCandidate(id) {
+            makeRequest(`/api/candidates/${id}`)
+            .then(response => response.json())
+            .then(candidate => {
+                document.getElementById('candidateId').value = candidate.id;
+                document.getElementById('firstName').value = candidate.firstName;
+                document.getElementById('lastName').value = candidate.lastName;
+                document.getElementById('email').value = candidate.email;
+                document.getElementById('phone').value = candidate.phone || '';
+                document.getElementById('bio').value = candidate.bio || '';
+                document.getElementById('yearsOfExperience').value = candidate.yearsOfExperience || '';
+                currentSkills = candidate.skills || [];
+                updateSkillsDisplay();
+                
+                document.querySelector('h2').scrollIntoView({ behavior: 'smooth' });
+            })
+            .catch(error => {
+                showAlert('Error loading candidate: ' + error.message, 'error');
+            });
+        }
+        
+        function deleteCandidate(id) {
+            if (confirm('Are you sure you want to delete this candidate?')) {
+                makeRequest(`/api/candidates/${id}`, { method: 'DELETE' })
+                .then(response => {
+                    if (response.ok) {
+                        showAlert('Candidate deleted successfully!', 'success');
+                        loadCandidates();
+                    } else {
+                        throw new Error('Failed to delete candidate');
+                    }
+                })
+                .catch(error => {
+                    showAlert('Error deleting candidate: ' + error.message, 'error');
+                });
+            }
+        }
+        
+        // Load and Display Candidates
+        function loadCandidates() {
+            makeRequest('/api/candidates')
+            .then(response => response.json())
+            .then(candidates => {
+                displayCandidates(candidates);
+            })
+            .catch(error => {
+                showAlert('Error loading candidates: ' + error.message, 'error');
+            });
+        }
+        
+        function displayCandidates(candidates) {
+            const candidatesList = document.getElementById('candidatesList');
+            
+            if (candidates.length === 0) {
+                candidatesList.innerHTML = '<p>No candidates found.</p>';
+                return;
+            }
+            
+            candidatesList.innerHTML = candidates.map(candidate => `
+                <div class="candidate-card">
+                    <div class="candidate-header">
+                        <div class="candidate-name">${candidate.firstName} ${candidate.lastName}</div>
+                        <div class="candidate-actions">
+                            <button class="btn btn-primary btn-small" onclick="editCandidate(${candidate.id})">Edit</button>
+                            ${currentUser === 'admin' ? `<button class="btn btn-danger btn-small" onclick="deleteCandidate(${candidate.id})">Delete</button>` : ''}
+                        </div>
+                    </div>
+                    <div class="candidate-info"><strong>Email:</strong> ${candidate.email}</div>
+                    ${candidate.phone ? `<div class="candidate-info"><strong>Phone:</strong> ${candidate.phone}</div>` : ''}
+                    <div class="candidate-info"><strong>Experience:</strong> ${candidate.yearsOfExperience || 0} years</div>
+                    ${candidate.bio ? `<div class="candidate-info"><strong>Bio:</strong> ${candidate.bio}</div>` : ''}
+                    ${candidate.skills && candidate.skills.length > 0 ? `
+                        <div class="candidate-info">
+                            <strong>Skills:</strong>
+                            <div class="skills-list">
+                                ${candidate.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+        
+        // Search Functions
+        function searchBySkill() {
+            const skill = document.getElementById('searchSkill').value.trim();
+            if (!skill) {
+                showAlert('Please enter a skill to search for', 'error');
+                return;
+            }
+            
+            makeRequest(`/api/candidates/search/skill/${encodeURIComponent(skill)}`)
+            .then(response => response.json())
+            .then(candidates => {
+                displayCandidates(candidates);
+                showAlert(`Found ${candidates.length} candidate(s) with skill: ${skill}`, 'success');
+            })
+            .catch(error => {
+                showAlert('Error searching candidates: ' + error.message, 'error');
+            });
+        }
+        
+        function searchByExperience() {
+            const experience = document.getElementById('searchExperience').value;
+            if (!experience) {
+                showAlert('Please enter minimum years of experience', 'error');
+                return;
+            }
+            
+            makeRequest(`/api/candidates/search/experience/${experience}`)
+            .then(response => response.json())
+            .then(candidates => {
+                displayCandidates(candidates);
+                showAlert(`Found ${candidates.length} candidate(s) with ${experience}+ years of experience`, 'success');
+            })
+            .catch(error => {
+                showAlert('Error searching candidates: ' + error.message, 'error');
+            });
+        }
+        
+        // Alert System
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alert-container');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            alertContainer.innerHTML = '';
+            alertContainer.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
